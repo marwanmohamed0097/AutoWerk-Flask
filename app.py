@@ -154,7 +154,7 @@ def create_app(test_config=None):
     def admin_dashboard():
         inquiries = get_db().execute(
             """
-            SELECT id, name, contact, topic, message, created_at, status
+            SELECT id, name, contact, topic, message, created_at, status, vehicle, preferred_date
             FROM inquiries
             ORDER BY id DESC
             """

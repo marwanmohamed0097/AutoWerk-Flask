@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Anfragen verwalten | {{ workshop.name }}{% endblock %}
 
@@ -25,6 +25,12 @@
                     </div>
                     <p><strong>Kontakt:</strong> {{ inquiry.contact }}</p>
                     <p><strong>Thema:</strong> {{ inquiry.topic }}</p>
+                    {% if inquiry.vehicle %}
+                        <p><strong>Fahrzeug:</strong> {{ inquiry.vehicle }}</p>
+                    {% endif %}
+                    {% if inquiry.preferred_date %}
+                        <p><strong>Wunschdatum:</strong> {{ inquiry.preferred_date }}</p>
+                    {% endif %}
                     <p><strong>Erstellt:</strong> {{ inquiry.created_at }}</p>
                     <p class="inquiry-message">{{ inquiry.message }}</p>
 

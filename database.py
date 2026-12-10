@@ -27,10 +27,27 @@ def init_db():
             topic TEXT NOT NULL,
             message TEXT NOT NULL,
             created_at TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'Neu'
+            status TEXT NOT NULL DEFAULT 'Neu',
+            vehicle TEXT NOT NULL DEFAULT '',
+            preferred_date TEXT
         );
         """
     )
+
+    columns = {
+        row["name"] for row in db.execute("PRAGMA table_info(inquiries)").fetchall()
+    }
+
+    if "vehicle" not in columns:
+        db.execute(
+            "ALTER TABLE inquiries ADD COLUMN vehicle TEXT NOT NULL DEFAULT ''"
+        )
+
+    if "preferred_date" not in columns:
+        db.execute(
+            "ALTER TABLE inquiries ADD COLUMN preferred_date TEXT"
+        )
+
     db.commit()
 
 
