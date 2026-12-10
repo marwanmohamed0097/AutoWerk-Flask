@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Datenschutz | {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<section class="legal-page">
+    <p class="eyebrow">Datenschutz</p>
+    <h1>Datenschutzhinweise</h1>
+    <p>Bitte lassen Sie diesen Text vor der Veröffentlichung prüfen und ergänzen Sie die Platzhalter.</p>
+
+    <h2>Verantwortliche Stelle</h2>
+    <p>
+        {{ workshop.name }}<br>
+        {{ workshop.owner }}<br>
+        {{ workshop.legal_address }}<br>
+        Telefon: {{ workshop.phone }}<br>
+        E-Mail: {{ workshop.email }}
+    </p>
+
+    <h2>Anfragen über das Kontaktformular</h2>
+    <p>
+        Die Angaben aus dem Formular werden verarbeitet, damit die Werkstatt Ihre Anfrage beantworten kann.
+        Die Anfrage wird in einer SQLite-Datenbank auf dem Server gespeichert.
+    </p>
+    <p>[Rechtsgrundlage, Speicherdauer und Löschfristen ergänzen und rechtlich prüfen lassen.]</p>
+
+    <h2>Server und technische Daten</h2>
+    <p>[Angaben zum Hosting-Anbieter, Server-Logs und deren Speicherdauer ergänzen.]</p>
+
+    <h2>Ihre Rechte</h2>
+    <p>
+        [Informationen zu Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
+        Widerspruch und Beschwerderecht ergänzen und prüfen lassen.]
+    </p>
+
+    <h2>Stand</h2>
+    <p>[Datum der letzten Aktualisierung ergänzen.]</p>
+</section>
+{% endblock %}

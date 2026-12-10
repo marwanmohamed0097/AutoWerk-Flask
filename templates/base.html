@@ -1,0 +1,58 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AutoWerk: Kfz-Service und Kontakt in {{ workshop.city }}.">
+    <title>{% block title %}{{ workshop.name }} | Kfz-Werkstatt{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('home') }}">{{ workshop.name }}</a>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">
+            Menü
+        </button>
+        <nav id="main-nav" class="main-nav">
+            <a href="{{ url_for('home') }}#leistungen">Leistungen</a>
+            <a href="{{ url_for('home') }}#fragen">Fragen</a>
+            <a href="{{ url_for('home') }}#kontakt">Kontakt</a>
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="flash flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; {{ current_year }} {{ workshop.name }} · {{ workshop.city }}</p>
+        <div class="footer-links">
+            <a href="{{ url_for('impressum') }}">Impressum</a>
+            <a href="{{ url_for('datenschutz') }}">Datenschutz</a>
+        </div>
+    </footer>
+
+    <script>
+        const menuButton = document.querySelector(".menu-button");
+        const navigation = document.querySelector("#main-nav");
+
+        if (menuButton && navigation) {
+            menuButton.addEventListener("click", () => {
+                const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+                menuButton.setAttribute("aria-expanded", String(!isOpen));
+                navigation.classList.toggle("is-open", !isOpen);
+            });
+        }
+    </script>
+</body>
+</html>

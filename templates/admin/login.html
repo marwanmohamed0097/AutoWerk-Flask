@@ -1,0 +1,18 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Admin-Anmeldung | {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+    <div class="admin-card">
+        <p class="eyebrow">Interner Bereich</p>
+        <h1>Admin-Anmeldung</h1>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="password">Passwort</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button" type="submit">Anmelden</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

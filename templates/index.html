@@ -1,0 +1,105 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">Ihre Kfz-Werkstatt in {{ workshop.city }}</p>
+        <h1>Damit Ihr Auto zuverlässig weiterfährt.</h1>
+        <p>Fragen Sie einen Werkstatttermin an. Wir besprechen Ihr Anliegen persönlich mit Ihnen.</p>
+        <a class="button" href="#kontakt">Jetzt Anfrage senden</a>
+    </div>
+    <div class="hero-card">
+        <span class="hero-icon" aria-hidden="true">⚙</span>
+        <p>Service, Wartung und Reparatur</p>
+        <strong>{{ workshop.name }}</strong>
+    </div>
+</section>
+
+<section id="leistungen" class="section">
+    <div class="section-heading">
+        <p class="eyebrow">Was wir anbieten</p>
+        <h2>Unsere Leistungen</h2>
+    </div>
+    <div class="card-grid">
+        {% for service in services %}
+            <article class="service-card">
+                <span class="card-number">0{{ loop.index }}</span>
+                <h3>{{ service.title }}</h3>
+                <p>{{ service.description }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="fragen" class="section section-muted">
+    <div class="section-heading">
+        <p class="eyebrow">Gut zu wissen</p>
+        <h2>Häufige Fragen</h2>
+    </div>
+    <div class="faq-list">
+        {% for faq in faqs %}
+            <details class="faq-item">
+                <summary>{{ faq.question }}</summary>
+                <p>{{ faq.answer }}</p>
+            </details>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="kontakt" class="section contact-section">
+    <div class="contact-copy">
+        <p class="eyebrow">Kontakt</p>
+        <h2>Schreiben Sie uns</h2>
+        <p>Beschreiben Sie kurz, wobei wir Ihnen helfen können. Wir melden uns über Ihre angegebenen Kontaktdaten.</p>
+        <div class="contact-details">
+            <p><strong>Telefon:</strong> {{ workshop.phone }}</p>
+            <p><strong>E-Mail:</strong> {{ workshop.email }}</p>
+            <p><strong>Adresse:</strong> {{ workshop.street }}, {{ workshop.city }}</p>
+        </div>
+    </div>
+
+    <form class="contact-form" method="post" action="{{ url_for('home') }}#kontakt">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% if errors %}
+            <div class="form-errors" role="alert">
+                <p>Bitte prüfen Sie folgende Angaben:</p>
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <label for="name">Ihr Name</label>
+        <input id="name" name="name" type="text" minlength="2" maxlength="100"
+               value="{{ form_data.get('name', '') }}" autocomplete="name" required>
+
+        <label for="contact">E-Mail-Adresse oder Telefonnummer</label>
+        <input id="contact" name="contact" type="text" maxlength="200"
+               value="{{ form_data.get('contact', '') }}" autocomplete="email" required>
+
+        <label for="topic">Worum geht es?</label>
+        <select id="topic" name="topic" required>
+            <option value="">Bitte auswählen</option>
+            {% for topic in topics %}
+                <option value="{{ topic }}" {% if form_data.get('topic') == topic %}selected{% endif %}>
+                    {{ topic }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="message">Ihre Nachricht</label>
+        <textarea id="message" name="message" rows="5" minlength="10" maxlength="3000" required>{{ form_data.get('message', '') }}</textarea>
+
+        <label class="checkbox-label" for="privacy_consent">
+            <input id="privacy_consent" name="privacy_consent" type="checkbox" required>
+            <span>Ich habe die <a href="{{ url_for('datenschutz') }}">Datenschutzhinweise</a> gelesen.</span>
+        </label>
+
+        <button class="button" type="submit">Anfrage senden</button>
+        <p class="form-note">Ihre Anfrage wird in der Datenbank der Werkstatt gespeichert.</p>
+    </form>
+</section>
+{% endblock %}

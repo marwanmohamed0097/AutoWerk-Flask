@@ -1,0 +1,31 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Impressum | {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<section class="legal-page">
+    <p class="eyebrow">Rechtliche Angaben</p>
+    <h1>Impressum</h1>
+    <p>Bitte ergänzen und prüfen Sie alle Angaben vor einer Veröffentlichung.</p>
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+        {{ workshop.name }}<br>
+        {{ workshop.owner }}<br>
+        {{ workshop.legal_address }}<br>
+        {{ workshop.city }}
+    </p>
+
+    <h2>Kontakt</h2>
+    <p>
+        Telefon: {{ workshop.phone }}<br>
+        E-Mail: {{ workshop.email }}
+    </p>
+
+    <h2>Weitere Pflichtangaben</h2>
+    <p>[Zuständige Kammer, Berufsbezeichnung und weitere Angaben ergänzen, falls erforderlich.]</p>
+
+    <h2>Verantwortlich für den Inhalt</h2>
+    <p>[Name und vollständige Anschrift ergänzen.]</p>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Anfragen verwalten | {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<section class="admin-page admin-dashboard">
+    <div class="admin-heading">
+        <div>
+            <p class="eyebrow">Interner Bereich</p>
+            <h1>Kontaktanfragen</h1>
+        </div>
+        <form method="post" action="{{ url_for('admin_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-secondary" type="submit">Abmelden</button>
+        </form>
+    </div>
+
+    {% if inquiries %}
+        <div class="inquiry-list">
+            {% for inquiry in inquiries %}
+                <article class="inquiry-card">
+                    <div class="inquiry-heading">
+                        <h2>{{ inquiry.name }}</h2>
+                        <span class="status">{{ inquiry.status }}</span>
+                    </div>
+                    <p><strong>Kontakt:</strong> {{ inquiry.contact }}</p>
+                    <p><strong>Thema:</strong> {{ inquiry.topic }}</p>
+                    <p><strong>Erstellt:</strong> {{ inquiry.created_at }}</p>
+                    <p class="inquiry-message">{{ inquiry.message }}</p>
+
+                    <div class="inquiry-actions">
+                        <form method="post" action="{{ url_for('update_inquiry_status', inquiry_id=inquiry.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label for="status-{{ inquiry.id }}">Status</label>
+                            <select id="status-{{ inquiry.id }}" name="status">
+                                <option value="Neu" {% if inquiry.status == 'Neu' %}selected{% endif %}>Neu</option>
+                                <option value="Bearbeitet" {% if inquiry.status == 'Bearbeitet' %}selected{% endif %}>Bearbeitet</option>
+                            </select>
+                            <button class="button button-small" type="submit">Speichern</button>
+                        </form>
+                        <form method="post" action="{{ url_for('delete_inquiry', inquiry_id=inquiry.id) }}"
+                              onsubmit="return confirm('Diese Anfrage wirklich löschen?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="button button-danger button-small" type="submit">Löschen</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Es sind noch keine Anfragen vorhanden.</p>
+    {% endif %}
+</section>
+{% endblock %}
