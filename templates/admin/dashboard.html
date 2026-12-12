@@ -15,6 +15,22 @@
         </form>
     </div>
 
+    <form class="filter-form" method="get" action="{{ url_for('admin_dashboard') }}">
+        <label for="search-term">Suche</label>
+        <input id="search-term" name="q" type="search"
+               value="{{ search_term }}" placeholder="Name, Kontakt, Thema oder Fahrzeug">
+
+        <label for="status-filter">Status</label>
+        <select id="status-filter" name="status">
+            <option value="" {% if not status_filter %}selected{% endif %}>Alle Status</option>
+            <option value="Neu" {% if status_filter == 'Neu' %}selected{% endif %}>Neu</option>
+            <option value="Bearbeitet" {% if status_filter == 'Bearbeitet' %}selected{% endif %}>Bearbeitet</option>
+        </select>
+
+        <button class="button button-small" type="submit">Filtern</button>
+        <a class="reset-filter" href="{{ url_for('admin_dashboard') }}">Zur?cksetzen</a>
+    </form>
+
     {% if inquiries %}
         <div class="inquiry-list">
             {% for inquiry in inquiries %}

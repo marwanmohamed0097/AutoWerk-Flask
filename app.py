@@ -67,6 +67,8 @@ def create_app(test_config=None):
                 "contact": request.form.get("contact", "").strip(),
                 "topic": request.form.get("topic", "").strip(),
                 "message": request.form.get("message", "").strip(),
+                "vehicle": request.form.get("vehicle", "").strip(),
+                "preferred_date": request.form.get("preferred_date", "").strip(),
             }
             consent = request.form.get("privacy_consent") == "on"
 
@@ -78,6 +80,18 @@ def create_app(test_config=None):
                 errors.append("Bitte wählen Sie ein Thema aus.")
             if not 10 <= len(form_data["message"]) <= 3000:
                 errors.append("Ihre Nachricht muss zwischen 10 und 3000 Zeichen lang sein.")
+            if len(form_data["vehicle"]) > 100:
+                errors.append("Fahrzeugangaben dürfen höchstens 100 Zeichen lang sein.")
+            if form_data["preferred_date"]:
+                try:
+                    selected_date = datetime.strptime(
+                        form_data["preferred_date"], "%Y-%m-%d"
+                    ).date()
+                except ValueError:
+                    errors.append("Bitte geben Sie ein gültiges Wunschdatum ein.")
+                else:
+                    if selected_date < datetime.now(timezone.utc).date():
+                        errors.append("Das Wunschdatum darf nicht in der Vergangenheit liegen.")
             if not consent:
                 errors.append("Bitte bestätigen Sie die Datenschutzhinweise.")
 
@@ -85,8 +99,8 @@ def create_app(test_config=None):
                 db = get_db()
                 db.execute(
                     """
-                    INSERT INTO inquiries (name, contact, topic, message, created_at, status)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO inquiries (name, contact, topic, message, created_at, status, vehicle, preferred_date)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         form_data["name"],
@@ -95,6 +109,8 @@ def create_app(test_config=None):
                         form_data["message"],
                         datetime.now(timezone.utc).isoformat(timespec="seconds"),
                         "Neu",
+                        form_data["vehicle"],
+                        form_data["preferred_date"] or None,
                     ),
                 )
                 db.commit()
@@ -152,14 +168,42 @@ def create_app(test_config=None):
     @app.route("/admin")
     @admin_required
     def admin_dashboard():
-        inquiries = get_db().execute(
-            """
+        search_term = request.args.get("q", "").strip()
+        status_filter = request.args.get("status", "")
+
+        if status_filter not in {"", "Neu", "Bearbeitet"}:
+            status_filter = ""
+
+        conditions = []
+        parameters = []
+
+        if search_term:
+            wildcard = f"%{search_term}%"
+            conditions.append(
+                "(name LIKE ? OR contact LIKE ? OR topic LIKE ? "
+                "OR vehicle LIKE ? OR message LIKE ?)"
+            )
+            parameters.extend([wildcard] * 5)
+
+        if status_filter:
+            conditions.append("status = ?")
+            parameters.append(status_filter)
+
+        query = """
             SELECT id, name, contact, topic, message, created_at, status, vehicle, preferred_date
             FROM inquiries
-            ORDER BY id DESC
-            """
-        ).fetchall()
-        return render_template("admin/dashboard.html", inquiries=inquiries)
+        """
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        query += " ORDER BY id DESC"
+
+        inquiries = get_db().execute(query, parameters).fetchall()
+        return render_template(
+            "admin/dashboard.html",
+            inquiries=inquiries,
+            search_term=search_term,
+            status_filter=status_filter,
+        )
 
     @app.route("/admin/anfrage/<int:inquiry_id>/status", methods=["POST"])
     @admin_required
